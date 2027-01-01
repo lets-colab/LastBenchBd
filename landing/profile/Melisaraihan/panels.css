@@ -318,3 +318,93 @@ html.still *{transition:none!important;animation:none!important}
  .cv .actions .ink{justify-content:center}
 }
 .plain a{text-decoration:underline;text-underline-offset:4px}
+
+/* Opening titles. Frame the eye first, then leave the centre to the film. */
+#opening{transform-origin:50% 50%;background:#271511;will-change:transform}
+#lens{position:absolute;left:0;top:0;width:max(282vw,222vh);aspect-ratio:16/9;transform-origin:left top;transform:translate(calc(50vw - 35.3%),calc(36.3vh - 39.6%));will-change:transform}
+#lens img,#lens video,#lens .lace{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#lens video,#lens .lace{opacity:0}
+#lens .live{opacity:1}
+#lens .lace{mix-blend-mode:screen}
+#lens video:not(.live)+.lace{visibility:hidden}
+#opening .photo-shade{
+ background:linear-gradient(0deg,#150806ed 0,#190a07b3 18%,#200c0757 38%,transparent 56%),
+ linear-gradient(25deg,#1e0c0788,transparent 52%),linear-gradient(180deg,#11060488,transparent 19%);
+ box-shadow:inset 0 0 11vw -4vw #1d0b065e
+}
+.intro .copy{left:var(--gutter);right:var(--gutter);width:auto;top:auto;bottom:19vh;transform:none;text-shadow:0 1px 16px #180c065e;pointer-events:none!important}
+.intro h1{font-size:min(11.65vw,19.6vh);line-height:.92;letter-spacing:-.053em;margin-left:-.034em;padding-bottom:.11em}
+.intro h1 em{display:inline;margin:0;letter-spacing:-.063em;padding:0}
+.credit{display:flex;align-items:center;gap:1.25em;margin:.45em 0 0 .19em}
+.credit .role,.credit .work{margin:0;line-height:1.32;font-size:clamp(15px,1.33vw,27px);letter-spacing:.02em}
+.credit .work{color:#ffe3cb;display:flex;align-items:center;gap:1.25em}
+.credit .work:before{content:'';width:4px;height:4px;border-radius:50%;background:#ffc796}
+#reach{pointer-events:auto;position:absolute;right:.2em;bottom:-.65em;font-size:clamp(14px,1.18vw,24px);letter-spacing:.02em}
+#reach:after{bottom:6px;opacity:.7}
+.page.intro[inert] #reach{pointer-events:none}
+.intro h1,.credit,#reach{animation:credit-in .84s var(--ease) backwards}
+.credit,#reach{animation-delay:.14s}
+@keyframes credit-in{from{opacity:0;translate:0 22px;filter:blur(5px)}to{opacity:1;translate:0 0;filter:blur(0)}}
+#stage.film .vignette{background:linear-gradient(0deg,#150704e6,transparent 40%),linear-gradient(180deg,#160702ae,transparent 22%)}
+#wings{z-index:1;padding-bottom:17vh}
+.top,.footer{z-index:2}
+.profile h2 em{display:block;white-space:nowrap}
+.profile h2{font-size:min(6.18vw,10.3vh)}
+.job .byline{display:flex;gap:clamp(16px,2vw,38px)}
+.connect .start{margin-top:1.3em}
+#brief{width:min(535px,93vw);max-height:94dvh;background:#fff6ec;color:#321710}
+#brief .close{right:15px;top:15px;background:#301812;color:#fff6ec}
+.notehead{padding:32px 7% 24px;background:#eed1bd}
+.notehead small{font:11px Digits,monospace;text-transform:uppercase;letter-spacing:.11em}
+.notehead h2{font-size:clamp(33px,8vw,48px);margin-top:16px;line-height:1.02}
+.letter{padding:1px 7% 18px}
+.letter label{display:block;font-size:15px;margin:22px 0 8px}
+.letter select,.letter textarea{padding:12px;width:100%;border:1px solid #ab8672;background:#fffbf6;color:#351d17;font:16px/1.46 var(--sans);border-radius:2px}
+.letter textarea{resize:vertical;min-height:8em}
+.letter p,#copied{font-size:13px;line-height:1.42;color:#6a3e31;margin:7px 0}
+.letter .actions{margin-top:18px;font-size:14px;gap:18px;flex-wrap:wrap}
+.letter .solid{background:#351d17;color:#fff6ec;border-color:#351d17}
+.letter .solid:disabled{opacity:.6;cursor:default}
+.letter .ink{color:#351d17;text-shadow:none;font-size:14px;letter-spacing:0}
+#copied{display:block;min-height:1.45em}
+@media(max-width:880px) and (orientation:landscape){
+ .credit{gap:.78em}.credit .role,.credit .work{font-size:clamp(12px,1.65vw,15px)}
+ .credit .work{gap:.78em}
+ #reach{font-size:12px}
+ .job .byline{gap:12px}.byline .ink{gap:5px;letter-spacing:0}
+}
+@media(max-aspect-ratio:1/1){
+ #opening .photo-shade{background:linear-gradient(0deg,#150704fa 0%,#1b0906be 24%,#1c080550 46%,transparent 61%),linear-gradient(180deg,#1909046b,transparent 18%)}
+ .intro .copy{bottom:max(14svh,calc(76px + env(safe-area-inset-bottom)));left:var(--gutter);right:var(--gutter)}
+ .intro h1{white-space:nowrap;font-size:min(15.2vw,11.8svh);letter-spacing:-.049em;padding-bottom:.1em}
+ .intro h1 em{letter-spacing:-.062em}
+ .credit{display:block;margin:.46em 0 0}
+ .credit .role{font-size:clamp(16px,4.3vw,23px);line-height:1.33}
+ .credit .work{font-size:clamp(14px,3.6vw,19px);margin-top:.16em}
+ .credit .work:before{display:none}
+ #reach{position:relative;inset:auto;margin-top:.58em;min-height:42px;font-size:clamp(14px,3.6vw,18px)}
+ .profile h2{font-size:min(11.1vw,5.8svh)}
+ .profile h2 em{display:inline}
+ .job .byline{gap:22px}
+ .byline .ink{gap:.5em;letter-spacing:.01em}
+ .connect .start{margin-top:.7em;font-size:14px;min-height:38px}
+ #stage.film .vignette{background:linear-gradient(0deg,#130704e8 0%,#12060487 20%,transparent 43%),linear-gradient(180deg,#160702b5,transparent 23%)}
+ #wings{padding-bottom:16svh}
+ #wings p{font-size:min(8.5vw,5.4svh)}
+}
+@media(max-height:560px) and (orientation:landscape){
+ .intro .copy{bottom:22vh}
+ .intro h1{font-size:min(10.5vw,19vh)}
+ .credit{margin-top:.26em}
+ .connect .start{margin-top:.4em}
+ .profile h2{font-size:8.1vh}
+ .profile h2 em{display:inline}
+ #wings{padding-bottom:19vh}
+}
+@media(max-width:380px){
+ .byline .ink{font-size:12px;gap:.2em}
+ .job .byline{gap:13px}
+ .letter .actions{gap:9px}.letter .pill,.letter .ink{font-size:12px}.letter .pill{padding:9px}
+ .letter textarea{min-height:10em}
+ .credit .role{font-size:15px}
+}
