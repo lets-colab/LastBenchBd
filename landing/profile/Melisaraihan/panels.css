@@ -9,13 +9,14 @@ html:has(dialog[open]){overflow:hidden}
 #menuSheet nav a{display:block;border-bottom:1px solid #fff2dd55;padding-bottom:.22em}
 #menuSheet nav a[aria-current]{font-style:italic;color:#ffcdac}
 .cv{color:var(--ink);background:#fff7ed;width:min(690px,92vw);max-height:90vh;max-height:90dvh;scrollbar-width:thin;border-radius:5px;scrollbar-color:#955749 #fff7ed}
+dialog.cv{padding:12px}
 .cv .close{position:sticky;float:right;right:10px;top:10px;margin-right:10px;width:38px;height:38px;color:var(--cream);background:var(--ink)}
-.cvtop{display:flex;gap:clamp(18px,2vw,44px);align-items:center;padding:36px 7% 28px;background:#ecc9b5}
+.cvtop{display:flex;gap:clamp(18px,2vw,44px);align-items:center;padding:34px clamp(16px,4vw,40px) 28px;background:#ecc9b5}
 .cvtop img{width:24%;aspect-ratio:.84;object-fit:cover}
 .cvtop h2{font-size:clamp(40px,4vw,58px);margin-bottom:.27em}
 .cv p{font-size:15px;line-height:1.6}
 .cvtop p:last-child{font-size:13px;color:#663a2a}
-.cv-body{padding:4px 7% 32px}
+.cv-body{padding:4px clamp(14px,4vw,40px) 22px}
 .cv-body h3{margin:1.8em 0 .7em;letter-spacing:.1em;color:#7e4735;font:12px var(--sans);text-transform:uppercase;border-bottom:1px solid #e5cfc2;padding-bottom:.6em}
 .cv-body strong{display:block;font:26px var(--display);letter-spacing:-.03em;margin-bottom:3px}
 .cv p a{text-decoration:underline;text-underline-offset:3px;color:#733825}
@@ -26,8 +27,8 @@ html:has(dialog[open]){overflow:hidden}
 .blackbox[open]{width:100%;height:100%;background:#160f0dfd;display:grid;justify-items:center;align-items:center}
 #viewer{grid-template-rows:minmax(0,1fr) auto;gap:20px;padding:clamp(64px,9vh,100px) 4vw max(22px,env(safe-area-inset-bottom))}
 #viewer img{height:100%;width:100%;object-fit:contain;min-height:0;touch-action:pan-y}
-#player{grid-template-rows:minmax(64px,9vh) minmax(0,1fr) auto;padding:0 3.5vw max(12px,env(safe-area-inset-bottom))}
-#player .close{top:max(12px,calc(4.5vh - 22px))}
+#player{grid-template-rows:minmax(64px,9vh) minmax(0,1fr) auto;padding:max(12px,env(safe-area-inset-top)) 3.5vw max(12px,env(safe-area-inset-bottom))}
+#player .close{top:max(17px,calc(4.5vh - 10px))}
 .player-header{font:clamp(28px,2.3vw,46px) var(--display);justify-self:start;letter-spacing:-.025em}
 #playerFrame{width:100%;height:100%;position:relative}
 #movies,#movies video,#bigPlay{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
@@ -85,7 +86,7 @@ html:has(dialog[open]){overflow:hidden}
   .intro .copy{top:auto;bottom:18svh;transform:none!important}
   h1{font-size:min(22vw,15.1svh);line-height:.79;letter-spacing:-.052em;padding-bottom:.2em}
   h1 em{margin-left:.41em}
-  .role{font-size:clamp(15px,3.7vw,23px)}.work{font-size:clamp(13px,3vw,18px)}
+  .role{font-size:clamp(16px,4.1vw,23px)}.work{font-size:clamp(14px,3.35vw,18px)}
   .copy>p:not(.role,.work){font-size:clamp(14px,min(3.5vw,1.93svh),18px);line-height:1.48;margin-top:1em}
   .profile .copy,.job .copy{top:calc(50% + 14svh);left:var(--gutter);width:calc(100% - 2 * var(--gutter));margin:0 auto}
   .profile .copy{top:63%}
@@ -121,9 +122,9 @@ html:has(dialog[open]){overflow:hidden}
   .dial{left:37.8%;gap:7px;font-size:12px}.meter{width:25vw}.meter input{left:0;width:100%}
   .footer{letter-spacing:.025em}
   .controls{gap:9px;font-size:12px}
-  .cvtop{padding:24px 6%;gap:14px;min-height:167px}
+  .cvtop{padding:24px 16px;gap:14px;min-height:167px}
   .cvtop img{width:26%;aspect-ratio:.64}
-  .cvtop p,.cvtop p:last-child{font-size:12px}.cvtop h2{font-size:36px}
+  .cvtop p,.cvtop p:last-child{font-size:12px}.cvtop h2{font-size:clamp(31px,9.5vw,40px)}
   .cvtop h2 em{display:block}
   .cv .actions{gap:16px;font-size:13px}.cv-body strong{font-size:23px}
   .cv-body{padding:6px 6% 24px}
@@ -201,7 +202,7 @@ html.still *{transition:none!important;animation:none!important}
 .screen.loaded{background-image:none!important}
 .screen.loaded video{opacity:1;transition:none}
 #stage.film .vignette{background:linear-gradient(#1b070596,transparent 18% 78%,#1b0804ad)}
-#wings{padding-bottom:14.5vh;align-items:flex-end;text-shadow:0 1px 6px #180906d9}
+#wings{padding-bottom:14.5vh;align-items:flex-end;text-shadow:0 1px 6px #000a}
 #wings small,.player-header small{font:11px Digits,monospace;text-transform:uppercase;letter-spacing:.16em}
 #wings small{display:flex;align-items:center;gap:1em}
 #wings small:before{content:"";display:block;width:2.3em;height:1px;background:currentColor}
@@ -234,11 +235,11 @@ html.still *{transition:none!important;animation:none!important}
 #stage.vertical #wings{padding-bottom:15vh}
 #opening .cover-photo{width:max(79vw,139vh)}
 #opening .wall{clip-path:polygon(0 0,100% 0,100% 79%,0 121%);mask-image:linear-gradient(180deg,#000 68%,#000 81%,transparent 108%)}
-.top{text-shadow:0 1px 6px #190602b3}
+.top{text-shadow:0 1px 6px #0008}
 #stage.film #sceneShade{box-shadow:inset 0 -18vh 18vh -9vh #14070494}
 #stage.film .vignette{background:linear-gradient(#1a0705ab,transparent 19% 68%,#1b070580 88%,#1b0804ad)}
 .screen:not(.vertical){mask-image:linear-gradient(to right,transparent,#000 3.25%,#000 96.75%,transparent),linear-gradient(transparent,#000 4%,#000 96%,transparent);mask-composite:intersect}
-#wings p{text-shadow:0 1px 9px #110401,1px 1px 2px #19090680}
+#wings p{text-shadow:0 1px 9px #000c,1px 1px 2px #0008}
 @media(max-aspect-ratio:1/1){
   #opening .cover-photo{width:max(124vw,148vh);top:29%;transform:translate(-48%,-30%)}
   #ending .cover-photo{width:max(138vw,157vh);top:30%;transform:translate(-50%,-34%)}
@@ -291,11 +292,11 @@ html.still *{transition:none!important;animation:none!important}
 }
 /* Keep the dismissal button above the CV, outside the heading's flow. */
 .cv .close{margin-left:-52px}
-.cv .cvtop{padding-right:10%}
+.cv .cvtop{padding-right:56px}
 .alternate{filter:brightness(.48) blur(12px);scale:1.08}
 #sceneShade{transition:box-shadow .25s}
 @media(min-width:700px){.cv .cv-body{padding-bottom:22px}.cv .cv-body h3{margin-top:1.33em}.cv .cv-body .actions{margin-top:1.2em}}
-@media(max-width:380px){.cv .cvtop{padding-right:13%}.cv .cv-body .actions{gap:13px}.cv .cv-body .pill,.cv .cv-body .ink{font-size:12px}}
+@media(max-width:380px){.cv .cvtop{padding-right:42px}.cv .cv-body .actions{gap:13px}.cv .cv-body .pill,.cv .cv-body .ink{font-size:12px}}
 
 .cv .actions{flex-wrap:wrap;row-gap:10px}
 #shareCV{min-height:44px;margin-left:auto}
