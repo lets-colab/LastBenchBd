@@ -4,7 +4,7 @@
 window.makeWeave=function(video){
   const c=document.createElement('canvas'),ctx=c.getContext('2d',{willReadFrequently:true});
   const map=document.createElement('canvas'),g=map.getContext('2d',{willReadFrequently:true});
-  video.after(c);let lastTime=-2,previous=-1,unreadable=false;const portrait=video.id==='clip-2';
+  video.after(c);c.className='lace';let lastTime=-2,previous=-1,unreadable=false;const portrait=video.id==='clip-2';
   c.width=portrait?540:960;c.height=portrait?960:540;
   map.width=portrait?90:160;map.height=portrait?160:90;
   const w=map.width,h=map.height;
@@ -68,7 +68,7 @@ window.Filament=function(c){
   function draw(time,p,x,y){
     ctx.clearRect(0,0,w,h);
     const mobile=w<=h,first=p<.37,last=p>3.64;
-    const alpha=first?Math.max(0,1-p/.37):last?Math.max(0,1-(4-p)/.36):.42*Math.min(1,(p-.37)/.18,(3.64-p)/.18);
+    const alpha=first?Math.min(1,p/.19)*Math.max(0,1-p/.37):last?Math.max(0,1-(4-p)/.36):.42*Math.min(1,(p-.37)/.18,(3.64-p)/.18);
     if(alpha<=0)return;
     const t=time*.00047;
     const drift=Math.sin(t)*.018;
