@@ -21,7 +21,16 @@ let raf=0,stamp=0,freeze=null,storyTime=0,lastDraw=-1,dirty=true,tour=null,focus
 let mouse={x:0,y:0},look={x:0,y:0};
 function request(){if(!raf&&!document.hidden&&!activeDialog())raf=requestAnimationFrame(update)}
 function redraw(){dirty=true;request()}
-const world=window.Passage($('#world'),redraw),silk=window.Filament($('#silk'));
+const film=window.FrontFilm;
+const silk=window.Filament($('#silk'));
+let world=null,prime=false;
+function prepareWorld(){
+  if(!world)world=window.Passage($('#world'),redraw);
+  return world
+}
+// Keep GPU startup out of the opening shot. Start earlier on navigation.
+// Direct CV visits need neither a rendering context nor movie downloads.
+setTimeout(()=>{prime=true;redraw()},2900);
 const photos=[["72538","From above","Melisa walking beneath the beams, seen from above."],["72539","Sunlight","Standing in the light between two columns."],["72536","Close-up","Close portrait against the pink stone arcade."],["72543","The arcade","A low-angle portrait beneath the open roof."],["72541","In the courtyard","A blush suit against a wall in angled light."],["72537","Over the shoulder","Melisa looking back from the colonnade."],["72542","Last light","A portrait in the shadow of a doorway."]];
 const mount=$('#prints'),full=$('#full');
 let chosen=0,ignoreTap=0;
@@ -68,10 +77,10 @@ swipe(mount);swipe(full);
 /* Four entries, three unique films. Use disjoint intervals of the matching
    landscape masters. Each element belongs to one cue, even on a reverse fling. */
 const cues=[
-  [1,2,5.45,'A portrait in motion'],
-  [0,0,9.92,'Beyond the frame'],
-  [3,5.5,9.8,'Connections'],
-  [2,0,9.92,'In perspective']
+  [1,2,5.45,'Hospitality sales'],
+  [0,0,9.92,'Brand marketing'],
+  [3,5.5,9.8,'Live events'],
+  [2,0,9.92,'Get in touch']
 ].map(([id,start,end,title],index)=>{
   const el=$('#screen-'+id),video=el.querySelector('video'),weave=window.makeWeave(video);
   el.style.backgroundImage='url("'+video.poster+'")';
@@ -116,6 +125,7 @@ function pose(x,y,z,yaw,tilt,scale){
   return 'translate(-50%,-50%) translate3d('+x+'vw,'+y+'vh,'+z+'vw) rotateY('+yaw+'deg) rotateZ('+tilt+'deg) scale('+scale+')'
 }
 function applyMotion(){
+  film.sync(progress,paused);
   root.classList.toggle('still',paused);
   const label=paused?'Resume motion':'Pause motion';
   motion.title=label;motion.setAttribute('aria-label',label);
@@ -123,7 +133,9 @@ function applyMotion(){
   if(paused){mouse={x:0,y:0};look={x:0,y:0};tour=null}
   immediate=true;redraw()
 }
-motion.onclick=()=>{paused=!paused;freeze=paused?progress:null;if(paused){target=progress;scrollTo({top:target*travel()/4,behavior:'instant'})}applyMotion()};
+opening.addEventListener('blocked',()=>{paused=true;applyMotion()});
+if(film.blocked)paused=true;
+motion.onclick=()=>{paused=!paused;if(!paused)film.retry();freeze=paused?progress:null;if(paused){target=progress;scrollTo({top:target*travel()/4,behavior:'instant'})}applyMotion()};
 media.addEventListener('change',()=>{freeze=null;paused=media.matches;applyMotion()});
 function setChapter(i){
   if(chapter===i)return;
@@ -149,10 +161,12 @@ function compose(p,ms){
   shade.style.setProperty('--shadeLeft',.12+left*.79);
   shade.style.setProperty('--shadeRight',.12+right*.82);
   shade.style.setProperty('--wash',.26+.15*(left+right)+.25*dark-.1*turn);
-  world.draw(p,x,y,ms);
-  // The wireframe carries each cut. Keep the two portraits separate.
-  const start=smooth(.06,.305,p),end=smooth(.07,.33,4-p);
-  visible(opening,1-smooth(.143,.225,p),'scale('+(1+.125*start)+') translate('+(x*.32-start*6)+'%,'+(y*.34+start*1.5)+'%)');
+  if(world||p>0||(prime&&!paused))prepareWorld().draw(p,p<.048?0:x,p<.048?0:y,ms);
+  // Pull the full-bleed film back into the architecture as the mesh crosses.
+  film.sync(p,paused);
+  const start=smooth(.048,.225,p),end=smooth(.07,.33,4-p);
+  visible(opening,1-smooth(.168,.225,p),'perspective(125vmax) translate3d('+(-start*24)+'vw,'+(start*-2)+'vh,'+(-start*33)+'vmax) rotateY('+(38*start)+'deg) rotateZ('+(-start*2)+'deg)');
+  if(p<.225)opening.style.clipPath='inset('+(start*6)+'% '+(start*9)+'%)';
   visible(ending,1-smooth(.141,.225,4-p),'scale('+(1+.175*end)+') translate('+(x*.4+end*4)+'%,'+(y*.3-end*1.2)+'%)');
   const slide=p-1,depth=smooth(.105,.305,Math.abs(slide)),side=Math.sign(slide);
   visible(photo,1-smooth(.131,.225,Math.abs(slide)),
@@ -160,7 +174,7 @@ function compose(p,ms){
   let filmLevel=0;
   for(const cue of cues){
     // Fetch only on approach. A still photo and the mesh carry a slow connection.
-    if(!paused&&Math.abs(p-cue.index-.5)<.47)cue.prepare();
+    if(!paused&&p>=.031&&Math.abs(p-cue.index-.5)<.47)cue.prepare();
     const i=cue.index,u=p-i;
     const grow=smooth(.155,.385,u),leave=smooth(.635,.855,u);
     const phase=clamp((u-.204)/.59);
@@ -182,6 +196,17 @@ function compose(p,ms){
       const size=mob?Math.min(.862,innerHeight*.42/Math.min(innerWidth,innerHeight*.965)):.563;
       scale=1-.37*q-(1-size)*aside;
     }
+    // Move through the plane at the centre of the cut. Its whole image is
+    // still available in the player. The tall master remains a portrait.
+    const inside=smooth(.272,.46,u)*(1-smooth(.55,.731,u));
+    if(i!==3){
+      const fill=1.105*Math.max(innerWidth,innerHeight*16/9)/cue.el.offsetWidth;
+      scale+=(fill-scale)*inside;
+      tx*=1-inside;ty*=1-inside;angle*=1-inside;roll*=1-inside;tz*=1-inside;
+      if(mob)tx+=inside*[6,-2,3,0][i]
+    }else{
+      scale*=1+inside*(mob?.39:.19)
+    }
     visible(cue.el,opacity,pose(tx+x*.47,ty+y*.43,tz,angle+x*1.9,roll,scale));
     const frame=phase;
     const level=paused?0:Math.sin(frame*Math.PI)*(.97-.44*Math.pow(Math.sin(frame*Math.PI),18));
@@ -192,12 +217,12 @@ function compose(p,ms){
   if(filmLevel>.001){
     const cue=cues[index];wings.querySelector('p').textContent=cue.title;
     wings.querySelector('span').textContent=pad(index+1)+' / 04';
-    wings.querySelector('small').textContent='Motion study';
+    wings.querySelector('small').textContent=['Kuala Lumpur','Hard Rock Cafe','Kuala Lumpur','Melisa Raihan'][index];
   }
   visible(wings,filmLevel,'translateY('+(1-filmLevel)*2.7+'vh)');
   pages.forEach((el,i)=>{
     const d=p-i,dis=Math.abs(d),s=Math.sign(d),k=smooth(.09,.258,dis);
-    const alpha=1-smooth(.132,.225,dis);
+    const alpha=i===0?1-smooth(.052,.155,dis):1-smooth(.132,.225,dis);
     let t='translate3d('+((i%2?-1:1)*s*k*-4)+'vw,'+(-s*k*5)+'vh,0) scale('+(1+k*s*.065)+')';
     if(i===3)t='perspective(110vw) translate3d('+(s*k*-18)+'vw,'+(-s*k*2)+'vh,'+(s*k*17)+'vw) rotateY('+(s*k*33)+'deg)';
     visible(el,alpha,t);
@@ -232,6 +257,7 @@ function update(t){
   if(!paused)storyTime+=ms;
   const need=dirty||drift||immediate||lastDraw!==progress||focusAfter!==null;
   if(need)compose(progress,elapsed);
+  if(progress<.225)film.tick(progress);
   if(need||(!paused&&t-lastThread>32)){
     silk.draw(storyTime,progress,look.x,look.y);lastThread=t
   }
@@ -274,13 +300,13 @@ window.addEventListener('hashchange',()=>{
 window.addEventListener('resize',()=>{
   const old=portrait;portrait=innerWidth<=innerHeight;
   if(old!==portrait)select(chosen);
-  world.resize();silk.resize();jump(target);redraw()
+  world?.resize();silk.resize();jump(target);redraw()
 });
 let opener=null;
 function open(dialog,trigger){
   if(activeDialog())return;
   if(raf){cancelAnimationFrame(raf);raf=0}
-  opener=trigger||document.activeElement;
+  film.hold();opener=trigger||document.activeElement;
   interrupt();dialog.showModal();dialog.scrollTop=0;
 }
 all('dialog').forEach(d=>{
@@ -308,10 +334,36 @@ $('.hamburger').onclick=e=>open(menu,e.currentTarget);
 all('[data-cv]').forEach(b=>b.onclick=()=>open(cv,b));
 
 
+/* Drafts are per tab, held only in memory and never posted by this site. */
+const brief=$('#brief'),subject=$('#subject'),message=$('#message'),copy=$('#copyMessage'),status=$('#copied');
+const letters={
+  event:'Hi Melisa, we’re planning [type of event] in Kuala Lumpur for [guest count] guests on [date]. Could we discuss the format and budget?',
+  role:'Hi Melisa, I’m hiring a [role] at [company] in [city]. Your hospitality experience caught my eye. Would you be open to a conversation about the position?',
+  partner:'Hi Melisa, I’m with [brand]. We’d like to reach [audience] in Kuala Lumpur through [idea]. Would you be interested in discussing a partnership?'
+};
+function draft(){
+  message.value=letters[subject.value];status.textContent='';copy.disabled=!message.value.trim();
+}
+subject.onchange=draft;
+message.oninput=()=>{letters[subject.value]=message.value;status.textContent='';copy.disabled=!message.value.trim()};
+all('[data-brief]').forEach(btn=>btn.onclick=()=>{
+  subject.value=btn.closest('.job')?'event':'role';draft();open(brief,btn)
+});
+copy.onclick=async()=>{
+  const original=message.value;
+  try{
+    await navigator.clipboard.writeText(original);
+    if(original===message.value)status.textContent='Copied. Paste it into LinkedIn when you’re ready.'
+  }catch(_){
+    message.focus();message.select();status.textContent='Text selected. Use Copy on your device.'
+  }
+};
+
 /* A user-initiated silent triptych. The three source movies are never cropped.
    Playback is separate from the timeline, so dismissing it restores the shot. */
 const timeline=$('#seek'),transport=$('#playToggle'),tabs=all('[data-seek]'),failure=$('#failed');
-const movies=[0,1,2].map((id,i)=>{
+const reel=[1,0,2];
+const movies=reel.map((id,i)=>{
   const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='none';
   v.setAttribute('aria-label',tabs[i].textContent.trim());$('#movies').append(v);
   v.addEventListener('ended',()=>{
@@ -348,7 +400,7 @@ function showFilm(i,seconds,run){
     if(i===j)tabs[j].setAttribute('aria-current','true');else tabs[j].removeAttribute('aria-current')});
   const v=movies[i];
   if(!v.hasAttribute('src')||v.error){
-    const src=$('#clip-'+i);v.poster=src.poster;v.src=src.dataset.src;v.preload='auto';v.load()
+    const src=$('#clip-'+reel[i]);v.poster=i===0?'assets/eye.webp':src.poster;v.src=src.dataset.src;v.preload='auto';v.load()
   }
   v.currentTime=clamp(seconds,0,9.996);renderTime(i*10+seconds);
   if(run)v.play().catch(e=>{if(current===i&&e.name!=='AbortError'){playing(false);if(v.error)failure.hidden=false}});
@@ -394,11 +446,11 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){
-    if(raf)cancelAnimationFrame(raf);raf=0;
+    film.hold();if(raf)cancelAnimationFrame(raf);raf=0;
     if(player.open&&current>=0)movies[current].pause()
   }else{stamp=0;redraw()}
 });
-window.addEventListener('pagehide',e=>{if(!e.persisted)world.destroy()});
+window.addEventListener('pagehide',e=>{if(!e.persisted)world?.destroy()});
 window.addEventListener('pageshow',()=>{target=read();redraw()});
 const share=$('#shareCV');
 let messageReset;
